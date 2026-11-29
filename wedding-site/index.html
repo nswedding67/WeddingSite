@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>You're Invited · Neha &amp; Sabarish</title>
+<meta name="description" content="Neha &amp; Sabarish · June 5, 2027 · Backwater Ripples, Kumarakom, Kerala">
+<style>
+  /* ------------------------------------------------------------------
+     RSVP endpoint: paste your Google Apps Script web-app URL into
+     SCRIPT_URL in the <script> at the bottom of this file.
+     ------------------------------------------------------------------ */
+  :root{
+    --paper:#f2f2ee;
+    --wine:#7b2d46;
+    --olive:#5f6b22;
+    --pink:#ffc0c5;
+    --ink:#1d1d1d;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--paper);color:var(--ink)}
+  body{font-family:"Times New Roman",Times,Georgia,serif}
+  img{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none}
+
+  /* ---------- Screen 1: sealed envelope ---------- */
+  #closed{
+    position:fixed;inset:0;display:grid;place-items:center;
+    background:var(--paper);cursor:pointer;z-index:5;
+    transition:opacity .7s ease, transform .9s cubic-bezier(.2,.7,.2,1);
+  }
+  #closed .frame{width:min(100vw, calc(100vh * 1366 / 849));position:relative}
+  #closed:focus-visible{outline:none}
+  #closed:focus-visible .frame{outline:3px solid var(--olive);outline-offset:-3px}
+  #closed.opening{opacity:0;transform:scale(1.08)}
+  #closed.gone{display:none}
+  .seal-pulse{
+    position:absolute;left:43.9%;top:47.5%;width:13.8%;aspect-ratio:1;
+    border-radius:50%;pointer-events:none;
+    animation:pulse 2.6s ease-in-out infinite;
+  }
+  @keyframes pulse{
+    0%,100%{box-shadow:0 0 0 0 rgba(212,175,95,0)}
+    50%{box-shadow:0 0 0 1.2vw rgba(212,175,95,.28)}
+  }
+
+  /* ---------- Screen 2: invitation + RSVP ---------- */
+  #open{opacity:0;transition:opacity .9s ease .2s}
+  #open.show{opacity:1}
+  .stage{position:relative;width:100%;max-width:1600px;margin:0 auto;container-type:inline-size}
+
+  /* Invitation fills the first screen; the purple RSVP band starts below the fold */
+  .hero{position:relative;height:100vh;height:100svh;overflow:hidden;background:var(--paper)}
+  .hero img{width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+  @media (max-aspect-ratio:4/3){ .hero img{object-fit:contain;object-position:50% 38%} }
+  .scroll-cue{
+    position:absolute;left:50%;bottom:max(14px,2.2vh);transform:translateX(-50%);
+    width:52px;height:52px;border-radius:50%;border:0;cursor:pointer;padding:10px;
+    background:rgba(255,255,255,.82);color:var(--wine);
+    box-shadow:0 4px 14px rgba(60,20,32,.18);
+    animation:nudge 1.8s ease-in-out infinite;transition:opacity .4s;
+  }
+  .scroll-cue svg{width:100%;height:100%;display:block}
+  .scroll-cue:focus-visible{outline:2px solid var(--olive);outline-offset:3px}
+  .scroll-cue.hide{opacity:0;pointer-events:none}
+  @keyframes nudge{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,8px)}}
+  .rsvp-band{background:#7b3047}
+
+  /* Form laid exactly over the drawn form in the artwork */
+  .rsvp{position:absolute;inset:0;pointer-events:none}
+  .rsvp .hit{position:absolute;pointer-events:auto}
+  .rsvp label.vh,.rsvp .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .rsvp input,.rsvp textarea{
+    border:0;background:transparent;font:inherit;color:var(--ink);
+    font-size:1cqw;padding:0 .7cqw;border-radius:.35cqw;width:100%;height:100%;
+  }
+  .rsvp textarea{resize:none;padding-top:.5cqw;line-height:1.25}
+  .rsvp input:focus,.rsvp textarea:focus{outline:2px solid var(--olive);outline-offset:-1px}
+  .opt{
+    border:0;background:transparent;cursor:pointer;border-radius:.35cqw;padding:0;
+    transition:background .2s, box-shadow .2s;
+  }
+  .opt:hover{background:rgba(123,45,70,.07)}
+  .opt[aria-pressed="true"]{background:rgba(123,45,70,.14);box-shadow:inset 0 0 0 2px var(--wine)}
+  .opt:focus-visible{outline:2px solid var(--olive);outline-offset:1px}
+  .submit{border:0;background:transparent;cursor:pointer;border-radius:2cqw;padding:0}
+  .submit:hover{background:rgba(123,45,70,.08)}
+  .submit:focus-visible{outline:2px solid var(--olive);outline-offset:1px}
+  .submit[disabled]{cursor:progress;background:rgba(255,255,255,.35)}
+  .dim{opacity:.35;pointer-events:none!important}
+  .err{
+    position:absolute;left:15.3%;width:21.9%;top:74.7%;text-align:center;
+    font-size:.75cqw;color:#9b1c2e;pointer-events:none;
+  }
+  .thanks{
+    position:absolute;left:14.6%;top:16.68%;width:23.5%;height:61%;
+    background:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:2cqw;pointer-events:auto;
+  }
+  .thanks.show{display:flex;animation:fade .6s ease}
+  .thanks h2{font-weight:400;font-size:2.2cqw;margin:0 0 1cqw;color:var(--wine);letter-spacing:.08em}
+  .thanks p{font-size:1.1cqw;margin:0 0 .6cqw;line-height:1.5}
+  .thanks button{margin-top:1cqw;font:inherit;font-size:.9cqw;background:none;border:0;color:var(--olive);text-decoration:underline;cursor:pointer}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+
+  /* Small screens: the drawn form is too small to type into, so tapping it
+     opens the same form as a sheet styled after the card. */
+  .card-tap{display:none}
+  @media (max-width:760px){
+    .card-tap{display:block;position:absolute;left:14.2%;top:15.63%;width:24.2%;height:63.07%;
+      border:0;background:transparent;cursor:pointer;pointer-events:auto}
+    .rsvp .hit,.err{display:none}
+    .thanks{position:fixed;inset:auto 4vw 4vh 4vw;width:auto;height:auto;border:6px solid var(--olive);border-radius:14px;z-index:30;padding:28px}
+    .thanks h2{font-size:26px}.thanks p{font-size:16px}.thanks button{font-size:15px}
+    body.sheet .rsvp{position:fixed;inset:0;z-index:20;background:rgba(60,20,32,.55);pointer-events:auto;display:grid;place-items:center;padding:4vw}
+    body.sheet .rsvp form{position:relative;width:100%;max-width:420px;background:#fff;border:6px solid var(--olive);border-radius:14px;padding:22px 20px 18px;max-height:92vh;overflow:auto}
+    body.sheet .rsvp .hit,body.sheet .err{display:block;position:static!important;width:auto!important;height:auto!important}
+    body.sheet .rsvp .vh{position:static;width:auto;height:auto;clip:auto;display:block;font-size:14px;margin:16px 0 6px}
+    body.sheet .rsvp h2.vh{font-size:26px;font-weight:400;margin:0 0 4px}
+    body.sheet .rsvp .opt,body.sheet .rsvp .submit{width:100%!important}
+    body.sheet .rsvp .submit{text-align:center}
+    body.sheet .rsvp input,body.sheet .rsvp textarea{font-size:16px;border:1px solid #bbb;padding:10px;border-radius:6px}
+    body.sheet .rsvp textarea{min-height:70px}
+    body.sheet .opt{width:100%;min-height:52px;background:#e0e0e0;text-align:left;padding:0 12px;font:inherit;font-size:15px;border-radius:4px;margin-bottom:6px;display:block!important}
+    body.sheet .opt .vh{position:static;display:inline;margin:0;font-size:15px}
+    body.sheet .opt[aria-pressed="true"]{background:#ead3da}
+    body.sheet .submit{width:100%;min-height:44px;background:var(--pink);font:inherit;font-size:16px;border-radius:22px;margin-top:18px}
+    body.sheet .submit .vh{position:static;display:inline;margin:0;font-size:16px}
+    body.sheet .err{font-size:14px;margin-top:8px}
+    body.sheet .close{display:block}
+  }
+  .close{display:none;position:absolute;right:10px;top:6px;border:0;background:none;font-size:28px;line-height:1;cursor:pointer;color:#555}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- Screen 1 -->
+<div id="closed" role="button" tabindex="0" aria-label="Click to open the invitation">
+  <div class="frame">
+    <img src="img/envelope.jpg" alt="A red envelope sealed with a gold wax seal, framed by palm leaves. Click to Open." width="1366" height="849">
+    <span class="seal-pulse"></span>
+  </div>
+</div>
+
+<!-- Screen 2 -->
+<main id="open" aria-hidden="true">
+  <section class="hero" id="hero">
+    <img src="img/invite.jpg" width="2732" height="1536"
+         alt="Save the date: Neha &amp; Sabarish, June 5, 2027, Backwater Ripples, Kumarakom, Kerala.">
+    <button class="scroll-cue" id="cue" aria-label="Scroll down to RSVP">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 18l12 12 12-12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </section>
+  <section class="rsvp-band" id="rsvpBand">
+  <div class="stage">
+    <img src="img/rsvp.jpg" width="2732" height="1446"
+         alt="RSVP card on lace, framed by lotus flowers. Please RSVP by December 30th.">
+
+    <div class="rsvp" id="rsvp">
+      <form id="form" novalidate>
+        <button type="button" class="close" aria-label="Close">&times;</button>
+        <h2 class="vh">RSVP</h2>
+
+        <label class="vh" for="name">Your name</label>
+        <div class="hit" style="left:15.3%;top:26.69%;width:21.9%;height:3.32%">
+          <input id="name" name="name" autocomplete="name" required>
+        </div>
+
+        <span class="vh" id="q">Are you coming?</span>
+        <button type="button" class="hit opt" data-v="Absolutely, wouldn't miss it!" aria-pressed="false"
+                style="left:15.3%;top:35.41%;width:21.9%;height:6.85%"><span class="vh">Absolutely, wouldn't miss it!</span></button>
+        <button type="button" class="hit opt" data-v="Can't make it this time." aria-pressed="false"
+                style="left:15.3%;top:43.01%;width:21.9%;height:6.92%"><span class="vh">Can't make it this time.</span></button>
+
+        <label class="vh" for="guests">Number of additional Guests</label>
+        <div class="hit guestbits" style="left:15.3%;top:55.26%;width:21.9%;height:3.32%">
+          <input id="guests" name="guests" type="number" min="0" max="10" inputmode="numeric">
+        </div>
+
+        <label class="vh" for="guestNames">Names of additional guests</label>
+        <div class="hit guestbits" style="left:15.3%;top:63.97%;width:21.9%;height:6.43%">
+          <textarea id="guestNames" name="guestNames"></textarea>
+        </div>
+
+        <button type="submit" class="hit submit" id="submit"
+                style="left:15.3%;top:72.06%;width:21.9%;height:3.94%"><span class="vh">RSVP now</span></button>
+        <div class="err" id="err" role="alert"></div>
+      </form>
+    </div>
+
+    <button class="card-tap" id="cardTap" aria-label="Open the RSVP form"></button>
+
+    <div class="thanks" id="thanks" role="status">
+      <h2>THANK YOU</h2>
+      <p id="thanksMsg"></p>
+      <button type="button" id="again">Change my RSVP</button>
+    </div>
+  </div>
+  </section>
+</main>
+
+<script>
+  // Google Apps Script web-app URL (ends in /exec). Leave empty to preview without saving.
+  const SCRIPT_URL = "";
+
+  const closed = document.getElementById("closed");
+  const open = document.getElementById("open");
+  function openEnvelope(){
+    if (closed.classList.contains("opening")) return;
+    closed.classList.add("opening");
+    open.classList.add("show");
+    open.setAttribute("aria-hidden","false");
+    window.scrollTo(0,0);
+    setTimeout(()=>closed.classList.add("gone"), 900);
+  }
+  closed.addEventListener("click", openEnvelope);
+  closed.addEventListener("keydown", e=>{ if(e.key==="Enter"||e.key===" "){e.preventDefault();openEnvelope();} });
+
+  const cue = document.getElementById("cue");
+  cue.addEventListener("click", ()=>document.getElementById("rsvpBand").scrollIntoView({behavior:"smooth"}));
+  addEventListener("scroll", ()=>cue.classList.toggle("hide", scrollY > 40), {passive:true});
+
+  const form = document.getElementById("form");
+  const opts = [...document.querySelectorAll(".opt")];
+  const err = document.getElementById("err");
+  const guestBits = document.querySelectorAll(".guestbits");
+  let attending = "";
+
+  opts.forEach(b=>b.addEventListener("click", ()=>{
+    attending = b.dataset.v;
+    opts.forEach(o=>o.setAttribute("aria-pressed", String(o===b)));
+    const no = attending.startsWith("Can't");
+    guestBits.forEach(g=>g.classList.toggle("dim", no));
+    err.textContent = "";
+  }));
+
+  // small-screen sheet
+  const body = document.body;
+  document.getElementById("cardTap").addEventListener("click", ()=>{ body.classList.add("sheet"); document.getElementById("name").focus(); });
+  document.querySelector(".close").addEventListener("click", ()=>body.classList.remove("sheet"));
+
+  form.addEventListener("submit", async e=>{
+    e.preventDefault();
+    const name = form.elements.name.value.trim();
+    const no = attending.startsWith("Can't");
+    const guests = no ? 0 : Math.max(0, parseInt(form.elements.guests.value || "0", 10) || 0);
+    const guestNames = no ? "" : form.elements.guestNames.value.trim();
+    if (!name){ err.textContent = "Please enter your name."; form.elements.name.focus(); return; }
+    if (!attending){ err.textContent = "Please let us know if you're coming."; return; }
+    if (guests > 10){ err.textContent = "Please enter 10 or fewer additional guests."; return; }
+
+    const btn = document.getElementById("submit");
+    btn.disabled = true; err.textContent = "";
+    const data = new URLSearchParams({ name, attending, guests: String(guests), guestNames });
+    try {
+      if (SCRIPT_URL) {
+        await fetch(SCRIPT_URL, { method:"POST", mode:"no-cors", body:data });
+      } else {
+        console.warn("SCRIPT_URL is empty: RSVP not saved (preview mode).", Object.fromEntries(data));
+      }
+      document.getElementById("thanksMsg").textContent = no
+        ? `We'll miss you, ${name}. Thank you for letting us know.`
+        : `We can't wait to celebrate with you, ${name}!` + (guests ? ` We've saved ${guests + 1} seats for your party.` : "");
+      body.classList.remove("sheet");
+      document.getElementById("thanks").classList.add("show");
+    } catch (x) {
+      err.textContent = "Something went wrong. Please try again.";
+    } finally { btn.disabled = false; }
+  });
+
+  document.getElementById("again").addEventListener("click", ()=>{
+    document.getElementById("thanks").classList.remove("show");
+  });
+</script>
+</body>
+</html>
