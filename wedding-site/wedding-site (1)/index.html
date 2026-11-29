@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>You're Invited · Neha &amp; Sabarish</title>
+<meta name="description" content="Neha &amp; Sabarish · June 5, 2027 · Backwater Ripples, Kumarakom, Kerala">
+<style>
+  /* RSVP endpoint: paste your Google Apps Script web-app URL into SCRIPT_URL
+     in the <script> at the bottom of this file. */
+  :root{--paper:#f3f3ed;--wine:#7b3047;--olive:#5f6b22;--ink:#1d1d1d}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--paper);color:var(--ink)}
+  body{font-family:"Times New Roman",Times,Georgia,serif;overflow-x:hidden}
+  img{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none}
+  .phone{display:none}
+  @media (max-width:760px){ .desk{display:none!important} .phone{display:block} }
+
+  /* ---------- Screen 1: sealed envelope ---------- */
+  #closed{position:fixed;inset:0;background:var(--paper);cursor:pointer;z-index:5;overflow:hidden;
+    transition:opacity .7s ease, transform .9s cubic-bezier(.2,.7,.2,1)}
+  #closed img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  #closed.opening{opacity:0;transform:scale(1.08)}
+  #closed.gone{display:none}
+  #closed:focus-visible{outline:3px solid var(--olive);outline-offset:-3px}
+  @media (max-width:760px){
+    /* phone: envelope fills the width, leaves run off the sides, top and bottom fade into the paper */
+    #closed img{inset:auto;width:136vw;height:auto;left:calc(50vw - 136vw * .508);top:50%;transform:translateY(-50%);
+      -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 12%,#000 88%,transparent 100%);
+              mask-image:linear-gradient(to bottom,transparent 0,#000 12%,#000 88%,transparent 100%)}
+  }
+  .seal-pulse{position:absolute;aspect-ratio:1;border-radius:50%;pointer-events:none;animation:pulse 2.6s ease-in-out infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(212,175,95,0)}50%{box-shadow:0 0 0 16px rgba(212,175,95,.28)}}
+
+  /* ---------- Screen 2 ---------- */
+  #open{opacity:0;transition:opacity .9s ease .2s}
+  #open.show{opacity:1}
+
+  /* invitation fills the first screen; the purple band starts below the fold */
+  .hero{position:relative;min-height:100vh;min-height:100svh;background:var(--paper);overflow:hidden}
+  .hero .desk{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+  .hero .phone{padding:0 0 76px}
+  .hero .phone img{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 7%,#000 93%,transparent 100%);
+                           mask-image:linear-gradient(to bottom,transparent 0,#000 7%,#000 93%,transparent 100%)}
+  .hero .phone img + img{margin-top:-6%}
+  .scroll-cue{position:fixed;left:50%;bottom:max(16px,2.4vh);z-index:3;transform:translateX(-50%);
+    width:52px;height:52px;border-radius:50%;border:0;cursor:pointer;padding:10px;
+    background:rgba(255,255,255,.88);color:var(--wine);box-shadow:0 4px 14px rgba(60,20,32,.18);
+    animation:nudge 1.8s ease-in-out infinite;transition:opacity .4s}
+  .scroll-cue svg{width:100%;height:100%;display:block}
+  .scroll-cue:focus-visible{outline:2px solid var(--olive);outline-offset:3px}
+  .scroll-cue.hide,#open:not(.show) .scroll-cue{opacity:0;pointer-events:none}
+  @keyframes nudge{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,8px)}}
+
+  .band{background:var(--wine)}
+  .stage{position:relative;width:100%;max-width:1600px;margin:0 auto;container-type:inline-size}
+  .band .phone .by{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 8%,#000 92%,transparent 100%);
+                          mask-image:linear-gradient(to bottom,transparent 0,#000 8%,#000 92%,transparent 100%)}
+  .band .phone .formart{-webkit-mask-image:linear-gradient(to bottom,#000 90%,transparent 100%);
+                               mask-image:linear-gradient(to bottom,#000 90%,transparent 100%)}
+  @media (max-width:760px){ .scroll-cue{left:auto;right:16px;transform:none;animation-name:nudge-r} }
+  @keyframes nudge-r{0%,100%{transform:translateY(0)}50%{transform:translateY(8px)}}
+
+  /* form laid exactly over the drawn form; positions are set by script from the artwork's pixels */
+  .rsvp{position:absolute;inset:0;pointer-events:none}
+  .hit{position:absolute;pointer-events:auto}
+  .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .rsvp input,.rsvp textarea{border:0;background:transparent;font:inherit;color:var(--ink);
+    font-size:max(1cqw,16px);padding:0 8px;border-radius:5px;width:100%;height:100%}
+  .rsvp textarea{resize:none;padding-top:4px;line-height:1.2}
+  .rsvp input:focus,.rsvp textarea:focus{outline:2px solid var(--olive);outline-offset:-1px}
+  .opt{border:0;background:transparent;cursor:pointer;border-radius:5px;padding:0;transition:background .2s,box-shadow .2s}
+  .opt:hover{background:rgba(123,45,70,.07)}
+  .opt[aria-pressed="true"]{background:rgba(123,45,70,.14);box-shadow:inset 0 0 0 2px var(--wine)}
+  .opt:focus-visible,.submit:focus-visible{outline:2px solid var(--olive);outline-offset:1px}
+  .submit{border:0;background:transparent;cursor:pointer;border-radius:40px;padding:0}
+  .submit:hover{background:rgba(123,45,70,.08)}
+  .submit[disabled]{cursor:progress;background:rgba(255,255,255,.35)}
+  .dim{opacity:.35;pointer-events:none!important}
+  .err{text-align:center;font-size:max(.75cqw,12px);color:#9b1c2e;pointer-events:none}
+  .thanks{position:absolute;background:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:6%;pointer-events:auto}
+  .thanks.show{display:flex;animation:fade .6s ease}
+  .thanks h2{font-weight:400;font-size:max(2.2cqw,24px);margin:0 0 12px;color:var(--wine);letter-spacing:.08em}
+  .thanks p{font-size:max(1.1cqw,16px);margin:0;line-height:1.5}
+  .thanks button{margin-top:14px;font:inherit;font-size:max(.9cqw,14px);background:none;border:0;color:var(--olive);text-decoration:underline;cursor:pointer}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- Screen 1 -->
+<div id="closed" role="button" tabindex="0" aria-label="Click to open the invitation">
+  <img src="img/envelope.jpg" width="2732" height="1698" alt="A red envelope sealed with a gold wax seal, framed by palm leaves. Click to Open.">
+  <span class="seal-pulse" id="pulse"></span>
+</div>
+
+<!-- Screen 2 -->
+<main id="open" aria-hidden="true">
+  <section class="hero">
+    <img class="desk" src="img/invite.jpg" width="2732" height="1536"
+         alt="Save the date: Neha &amp; Sabarish, June 5, 2027, Backwater Ripples, Kumarakom, Kerala.">
+    <div class="phone">
+      <img src="img/invite-envelope.jpg" width="1264" height="1536" alt="An open red envelope holding a polaroid of the resort, with jasmine flowers.">
+      <img src="img/invite-card.jpg" width="1228" height="1536" alt="Save the date: Neha &amp; Sabarish, June 5, 2027, Backwater Ripples, Kumarakom, Kerala.">
+    </div>
+  </section>
+  <button class="scroll-cue" id="cue" aria-label="Scroll down to RSVP">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 18l12 12 12-12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+
+  <section class="band" id="band">
+    <!-- desktop: the whole band, form over the drawn card -->
+    <div class="stage desk" id="deskStage" data-crop="0,0,1366,723">
+      <img src="img/rsvp.jpg" width="2732" height="1446" alt="RSVP card on lace, framed by lotus flowers. Please RSVP by December 30th.">
+    </div>
+    <!-- phone: "Please RSVP by" card, then the form card at full width -->
+    <div class="phone">
+      <img class="by" src="img/rsvp-by.jpg" width="1532" height="1020" alt="Please RSVP by December 30th.">
+      <div class="stage" id="phoneStage" data-crop="150,0,410,662">
+        <img class="formart" src="img/rsvp-form.jpg" width="820" height="1324" alt="">
+      </div>
+    </div>
+
+    <!-- one form, moved into whichever stage is showing -->
+    <div class="rsvp" id="rsvp">
+      <form id="form" novalidate>
+        <h2 class="vh">RSVP</h2>
+        <label class="vh" for="name">Your name</label>
+        <div class="hit" data-r="209,193,299,24"><input id="name" name="name" autocomplete="name" required></div>
+
+        <span class="vh">Are you coming?</span>
+        <button type="button" class="hit opt" data-v="Absolutely, wouldn't miss it!" aria-pressed="false" data-r="209,256,299,49.5"><span class="vh">Absolutely, wouldn't miss it!</span></button>
+        <button type="button" class="hit opt" data-v="Can't make it this time." aria-pressed="false" data-r="209,311,299,50"><span class="vh">Can't make it this time.</span></button>
+
+        <label class="vh" for="guests">Number of additional Guests</label>
+        <div class="hit guestbits" data-r="209,399.5,299,24"><input id="guests" name="guests" type="number" min="0" max="10" inputmode="numeric"></div>
+
+        <label class="vh" for="guestNames">Names of additional guests</label>
+        <div class="hit guestbits" data-r="209,462.5,299,46.5"><textarea id="guestNames" name="guestNames"></textarea></div>
+
+        <button type="submit" class="hit submit" id="submit" data-r="209,521,299,28.5"><span class="vh">RSVP now</span></button>
+        <div class="hit err" id="err" role="alert" data-r="209,551,299,14"></div>
+      </form>
+      <div class="thanks" id="thanks" role="status" data-r="199.5,120.6,321,441">
+        <h2>THANK YOU</h2>
+        <p id="thanksMsg"></p>
+        <button type="button" id="again">Change my RSVP</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+{
+  // Google Apps Script web-app URL (ends in /exec). Leave empty to preview without saving.
+  const SCRIPT_URL = "";
+
+  const phoneMQ = matchMedia("(max-width:760px)");
+  const closed = document.getElementById("closed");
+  const open = document.getElementById("open");
+  const pulse = document.getElementById("pulse");
+  const envImg = closed.querySelector("img");
+
+  // glow sits on the wax seal (600,403 / 188px in the 1366x849 artwork) however the image is fitted
+  function placePulse(){
+    const r = envImg.getBoundingClientRect(), k = r.width / 1366;
+    let ox = r.left, oy = r.top, kx = k, ky = r.height / 849;
+    if (!phoneMQ.matches) {                       // object-fit: cover
+      const c = Math.max(innerWidth/1366, innerHeight/849);
+      ox = (innerWidth - 1366*c)/2; oy = (innerHeight - 849*c)/2; kx = ky = c;
+    }
+    pulse.style.left = (ox + 600*kx) + "px";
+    pulse.style.top  = (oy + 403*ky) + "px";
+    pulse.style.width = (188*kx) + "px";
+  }
+
+  // place every [data-r] box (artwork pixels) inside the stage that is showing
+  const rsvp = document.getElementById("rsvp");
+  function placeForm(){
+    const stage = document.getElementById(phoneMQ.matches ? "phoneStage" : "deskStage");
+    if (rsvp.parentElement !== stage) stage.appendChild(rsvp);
+    const [cx, cy, cw, ch] = stage.dataset.crop.split(",").map(Number);
+    rsvp.querySelectorAll("[data-r]").forEach(el => {
+      const [x, y, w, h] = el.dataset.r.split(",").map(Number);
+      el.style.left = (x-cx)/cw*100 + "%"; el.style.top = (y-cy)/ch*100 + "%";
+      el.style.width = w/cw*100 + "%";     el.style.height = h/ch*100 + "%";
+    });
+  }
+  function layout(){ placePulse(); placeForm(); }
+  if (envImg.complete) layout(); else envImg.addEventListener("load", layout);
+  layout();
+  addEventListener("resize", layout);
+  phoneMQ.addEventListener("change", layout);
+
+  function openEnvelope(){
+    if (closed.classList.contains("opening")) return;
+    closed.classList.add("opening");
+    open.classList.add("show"); open.setAttribute("aria-hidden","false");
+    scrollTo(0,0);
+    setTimeout(()=>closed.classList.add("gone"), 900);
+  }
+  closed.addEventListener("click", openEnvelope);
+  closed.addEventListener("keydown", e=>{ if(e.key==="Enter"||e.key===" "){e.preventDefault();openEnvelope();} });
+
+  const cue = document.getElementById("cue");
+  cue.addEventListener("click", ()=>document.getElementById("band").scrollIntoView({behavior:"smooth"}));
+  addEventListener("scroll", ()=>cue.classList.toggle("hide", scrollY > 40), {passive:true});
+
+  const form = document.getElementById("form");
+  const opts = [...document.querySelectorAll(".opt")];
+  const err = document.getElementById("err");
+  const guestBits = document.querySelectorAll(".guestbits");
+  let attending = "";
+  opts.forEach(b=>b.addEventListener("click", ()=>{
+    attending = b.dataset.v;
+    opts.forEach(o=>o.setAttribute("aria-pressed", String(o===b)));
+    guestBits.forEach(g=>g.classList.toggle("dim", attending.startsWith("Can't")));
+    err.textContent = "";
+  }));
+
+  form.addEventListener("submit", async e=>{
+    e.preventDefault();
+    const f = form.elements;
+    const name = f.name.value.trim();
+    const no = attending.startsWith("Can't");
+    const guests = no ? 0 : Math.max(0, parseInt(f.guests.value || "0", 10) || 0);
+    const guestNames = no ? "" : f.guestNames.value.trim();
+    if (!name){ err.textContent = "Please enter your name."; f.name.focus(); return; }
+    if (!attending){ err.textContent = "Please let us know if you're coming."; return; }
+    if (guests > 10){ err.textContent = "Please enter 10 or fewer additional guests."; return; }
+
+    const btn = document.getElementById("submit");
+    btn.disabled = true; err.textContent = "";
+    const data = new URLSearchParams({ name, attending, guests: String(guests), guestNames });
+    try {
+      if (SCRIPT_URL) await fetch(SCRIPT_URL, { method:"POST", mode:"no-cors", body:data });
+      else console.warn("SCRIPT_URL is empty: RSVP not saved (preview mode).", Object.fromEntries(data));
+      document.getElementById("thanksMsg").textContent = no
+        ? `We'll miss you, ${name}. Thank you for letting us know.`
+        : `We can't wait to celebrate with you, ${name}!` + (guests ? ` We've saved ${guests + 1} seats for your party.` : "");
+      document.getElementById("thanks").classList.add("show");
+    } catch (x) {
+      err.textContent = "Something went wrong. Please try again.";
+    } finally { btn.disabled = false; }
+  });
+  document.getElementById("again").addEventListener("click", ()=>document.getElementById("thanks").classList.remove("show"));
+}
+</script>
+</body>
+</html>
