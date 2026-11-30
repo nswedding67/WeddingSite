@@ -63,7 +63,7 @@ function RsvpForm() {
           <form onSubmit={handleSubmit} ref={formRef} noValidate aria-labelledby="rsvp-title" aria-busy={status === 'sending'}>
             <p className="eyebrow">Join our celebration</p>
             <h2 id="rsvp-title">RSVP</h2>
-            <p className="form-intro">Please RSVP by December 30th, 2027</p>
+            <p className="form-intro">Please RSVP by December 30th, 2026</p>
             <fieldset className="form-fields" disabled={status === 'sending'}>
               <div className="field">
                 <label htmlFor="name">Your name <span aria-hidden="true">*</span></label>
