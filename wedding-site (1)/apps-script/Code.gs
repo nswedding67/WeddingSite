@@ -8,7 +8,9 @@
  *       Execute as: Me
  *       Who has access: Anyone
  *     Click Deploy and authorize when asked.
- *  4. Copy the Web app URL (ends in /exec) and paste it into SCRIPT_URL in index.html.
+ *  4. Set VITE_RSVP_SCRIPT_URL in .env.local or the GitHub Actions repository variable.
+ *     The React app defaults to the existing deployment URL.
+ *  5. For updates: Deploy > Manage deployments > Edit > New version > Deploy.
  *
  * Each RSVP is added as a new row. Headers and a summary are created on first use.
  */
@@ -19,22 +21,37 @@ const YES = "Absolutely, wouldn't miss it!";
 
 function doPost(e) {
   const lock = LockService.getScriptLock();
-  lock.waitLock(10000);
+  let locked = false;
   try {
-    const sheet = getSheet_();
+    lock.waitLock(10000);
+    locked = true;
     const p = (e && e.parameter) || {};
+    const rawName = String(p.name || '').trim();
+    if (!rawName || rawName.length > 120) return json_({ ok: false, error: 'Please enter a name of up to 120 characters.' });
+    if (p.attending !== YES && p.attending !== "Can't make it this time.") {
+      return json_({ ok: false, error: 'Please select whether you are coming.' });
+    }
     const name = clean_(p.name, 120);
-    const attending = p.attending === YES ? YES : "Can't make it this time.";
-    let guests = parseInt(p.guests, 10);
-    if (isNaN(guests) || guests < 0 || attending !== YES) guests = 0;
-    guests = Math.min(guests, 10);
-    const guestNames = attending === YES ? clean_(p.guestNames, 500) : '';
-    if (!name) return json_({ ok: false, error: 'missing name' });
+    const attending = p.attending;
+    const guests = attending === YES ? Number(p.guests || 0) : 0;
+    if (!Number.isInteger(guests) || guests < 0 || guests > 10) {
+      return json_({ ok: false, error: 'Please enter a whole number of additional guests from 0 to 10.' });
+    }
+    const rawGuestNames = String(p.guestNames || '').trim();
+    if (guests > 0 && (!rawGuestNames || rawGuestNames.length > 500)) {
+      return json_({ ok: false, error: 'Please enter the names of additional guests (up to 500 characters).' });
+    }
+    const guestNames = guests > 0 ? clean_(p.guestNames, 500) : '';
 
+    const sheet = getSheet_();
     sheet.appendRow([name, attending, guests, guestNames, new Date()]);
+    SpreadsheetApp.flush();
     return json_({ ok: true });
+  } catch (error) {
+    console.error(error);
+    return json_({ ok: false, error: 'Your RSVP could not be saved. Please try again.' });
   } finally {
-    lock.releaseLock();
+    if (locked) lock.releaseLock();
   }
 }
 

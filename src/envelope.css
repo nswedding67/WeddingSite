@@ -1,0 +1,143 @@
+@font-face {
+  font-family: 'Invitation Script';
+  src: url('./assets/fonts/GreatVibes-Regular.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+.envelope-intro {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  overflow: hidden;
+  background: var(--paper);
+  isolation: isolate;
+}
+
+/* Match the original 1400 × 870 artwork as one responsive coordinate system. */
+.envelope-composition {
+  position: absolute;
+  width: max(100vw, 160.92svh);
+  aspect-ratio: 1400 / 870;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  container-type: inline-size;
+}
+.envelope-object {
+  position: absolute;
+  left: 15.79%;
+  top: 11.38%;
+  width: 70%;
+  height: 79.89%;
+  perspective: 1800px;
+  transform-origin: 50% 55%;
+}
+.envelope-back {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #72303a, #923e46 60%, #7f3038);
+  box-shadow: 0 1px 2px #42151f12;
+}
+.envelope-lining {
+  position: absolute;
+  inset: 1.5% 1.5% 3%;
+  background: linear-gradient(180deg, #54202b, #9f5358 65%, #6b2935);
+}
+.envelope-pocket { position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; }
+.envelope-flap {
+  position: absolute;
+  z-index: 6;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 63.31%;
+  transform-origin: 50% 0;
+  transform-style: preserve-3d;
+}
+.flap-face { position: absolute; inset: 0; width: 100%; height: 100%; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.flap-front { filter: drop-shadow(0 12px 8px #3b121f55); }
+.flap-inside { transform: rotateX(180deg); }
+.envelope-letter {
+  position: absolute;
+  z-index: 3;
+  left: 26%;
+  top: 4%;
+  width: 48%;
+  height: 84%;
+  padding: 1%;
+  background: #f5f0e7;
+  box-shadow: 0 0 6px #391f2633;
+  opacity: 0;
+  overflow: hidden;
+}
+.envelope-letter img { width: 100%; height: 100%; object-fit: contain; }
+.envelope-seal {
+  position: absolute;
+  z-index: 7;
+  width: 25.5%;
+  height: auto;
+  left: 37.25%;
+  top: 41.4%;
+  filter: drop-shadow(0 4px 3px #49231529);
+}
+.envelope-script {
+  position: absolute;
+  z-index: 5;
+  top: 81.5%;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  font: 400 4.7cqw / 1.4 'Invitation Script', 'Apple Chancery', cursive;
+  color: #fff9f0;
+}
+.envelope-foliage { position: absolute; z-index: 8; pointer-events: none; height: auto; }
+.foliage-upper-right { width: 57%; top: -1%; right: -1.5%; transform-origin: 100% 0; }
+.foliage-lower-left { width: 43%; bottom: -1.5%; left: -1%; transform-origin: 0 100%; }
+.envelope-trigger { position: absolute; z-index: 10; inset: 0; width: 100%; height: 100%; border: 0; padding: 0; background: transparent; color: inherit; }
+.envelope-trigger:focus-visible { outline: 3px solid var(--olive); outline-offset: -10px; }
+.envelope-trigger:disabled { cursor: default; }
+
+/* Seal releases, flap opens, card emerges, then the scene dissolves. */
+.is-opening .envelope-seal { animation: seal-release 650ms cubic-bezier(.3, .05, .35, 1) both; }
+.is-opening .envelope-flap { animation: flap-open 1100ms 330ms cubic-bezier(.35, .05, .2, 1) both; }
+.is-opening .envelope-letter { animation: letter-emerge 1450ms 1000ms cubic-bezier(.22, .7, .22, 1) both; }
+.is-opening .envelope-script { animation: lettering-fade 280ms ease both; }
+.is-opening .foliage-upper-right { animation: foliage-right-part 2400ms ease-in-out both; }
+.is-opening .foliage-lower-left { animation: foliage-left-part 2400ms ease-in-out both; }
+.envelope-intro.is-opening { animation: scene-depart 600ms 2200ms ease-in-out both; }
+.is-opening .envelope-object { animation: envelope-settle 2300ms ease-in-out both; }
+
+@keyframes seal-release {
+  0% { transform: translateY(0) scale(1) rotate(0); opacity: 1; }
+  35% { transform: translateY(-9%) scale(1.12) rotate(-7deg); opacity: 1; }
+  100% { transform: translateY(30%) scale(.9) rotate(13deg); opacity: 0; }
+}
+@keyframes flap-open {
+  0% { transform: rotateX(0); z-index: 6; }
+  49% { z-index: 6; }
+  50%, 100% { z-index: 2; }
+  100% { transform: rotateX(176deg); }
+}
+@keyframes letter-emerge {
+  0% { opacity: 0; transform: translateY(0) scale(.94); }
+  12% { opacity: 1; }
+  72% { opacity: 1; transform: translateY(-59%) scale(1); }
+  100% { opacity: 1; transform: translateY(-65%) scale(1.06); }
+}
+@keyframes lettering-fade { to { opacity: 0; } }
+@keyframes foliage-right-part { to { transform: translate(4%, -3%) rotate(3deg); } }
+@keyframes foliage-left-part { to { transform: translate(-5%, 4%) rotate(-4deg); } }
+@keyframes envelope-settle {
+  15% { transform: translateY(0) scale(1); }
+  65%, 100% { transform: translateY(14%) scale(.78); }
+}
+@keyframes scene-depart { to { opacity: 0; visibility: hidden; } }
+
+@media (max-width: 800px) {
+  .envelope-composition { width: 136vw; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .envelope-intro.is-opening { opacity: 0; transition: opacity 160ms ease !important; }
+}
