@@ -12,7 +12,7 @@
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; scrollbar-gutter: stable; }
 body { margin: 0; min-width: 280px; }
 button, input, textarea { font: inherit; }
 button, a, input, textarea { -webkit-tap-highlight-color: transparent; }
@@ -79,6 +79,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .invitation-keepsake { display: block; width: 100%; height: auto; overflow: visible; }
 .invitation-card-frame { position: relative; width: 100%; max-width: 600px; justify-self: center; }
 .invitation-card { width: 100%; height: auto; box-shadow: 0 12px 35px #3e34251a; }
+.invitation[inert] .invitation-card { visibility: hidden; }
 .invitation-edge-flowers {
   position: absolute;
   z-index: 2;
@@ -116,6 +117,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 @keyframes middle-flowers-right-sway {
   0%, 100% { transform: rotate(.6deg) translateY(0); }
   50% { transform: rotate(-1.6deg) translateY(5px); }
+}
+.rsvp-button-band {
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(5.5rem + var(--rsvp-overlap));
+  background: #eadedb;
+  border-top: 1px solid #7b304714;
 }
 .rsvp-link {
   position: absolute;

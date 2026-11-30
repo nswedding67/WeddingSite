@@ -1,15 +1,18 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import palmRight from './assets/envelope/palm-upper-right.webp';
 import palmLeft from './assets/envelope/palm-lower-left.webp';
 import seal from './assets/envelope/gold-palm-seal.webp';
 import invitationCard from '../wedding-site (1)/img/invite-card.png';
 import './envelope.css';
 
-// Keep this in sync with the final scene-depart keyframe in envelope.css.
-const OPENING_DURATION = 2800;
+// Let the letter finish emerging before transferring it to the real card.
+const CARD_EMERGED_AT = 2500;
+const TRANSFER_DURATION = 1000;
 
-export default function EnvelopeIntro({ onOpen }) {
+export default function EnvelopeIntro({ onOpen, targetCardRef }) {
   const [opening, setOpening] = useState(false);
+  const [flight, setFlight] = useState(null);
+  const letterRef = useRef(null);
 
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
@@ -20,18 +23,49 @@ export default function EnvelopeIntro({ onOpen }) {
   useEffect(() => {
     if (!opening) return;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const timer = window.setTimeout(onOpen, reducedMotion ? 180 : OPENING_DURATION);
+    const transferCard = () => {
+      const source = letterRef.current?.getBoundingClientRect();
+      const target = targetCardRef.current;
+      let destination = target?.getBoundingClientRect();
+      if (!source?.width || !source.height || !destination?.width || !destination.height) {
+        onOpen();
+        return;
+      }
+
+      // The mobile card follows the photographs. Position it behind the fixed
+      // intro before revealing the page, so the card never flies below the fold.
+      if (destination.top < 24 || destination.bottom > window.innerHeight - 24) {
+        const inset = Math.max(24, (window.innerHeight - destination.height) / 2);
+        window.scrollTo({ top: Math.max(0, window.scrollY + destination.top - inset), behavior: 'instant' });
+        destination = target.getBoundingClientRect();
+      }
+      setFlight({ source, destination });
+    };
+    const timer = window.setTimeout(reducedMotion ? onOpen : transferCard, reducedMotion ? 180 : CARD_EMERGED_AT);
     return () => window.clearTimeout(timer);
-  }, [opening, onOpen]);
+  }, [opening, onOpen, targetCardRef]);
+
+  useEffect(() => {
+    if (!flight) return;
+    const timer = window.setTimeout(onOpen, TRANSFER_DURATION);
+    // If the viewport changes mid-flight, reveal the responsive destination
+    // immediately instead of landing at stale coordinates.
+    window.addEventListener('resize', onOpen);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('resize', onOpen);
+    };
+  }, [flight, onOpen]);
 
   return (
-    <section className={`envelope-intro${opening ? ' is-opening' : ''}`} aria-label="Open your wedding invitation">
+    <>
+    <section className={`envelope-intro${opening ? ' is-opening' : ''}${flight ? ' is-transferring' : ''}`} aria-label="Open your wedding invitation">
       <div className="envelope-composition" aria-hidden="true">
         <div className="envelope-object">
           <div className="envelope-back" />
           <div className="envelope-lining" />
           <div className="envelope-letter">
-            <img src={invitationCard} width="1200" height="1800" alt="" />
+            <img ref={letterRef} src={invitationCard} width="1200" height="1800" alt="" />
           </div>
           <svg className="envelope-pocket" viewBox="0 0 980 695" preserveAspectRatio="none">
             <defs>
@@ -78,5 +112,27 @@ export default function EnvelopeIntro({ onOpen }) {
       </button>
       <p className="sr-only" role="status">{opening ? 'Opening your invitation…' : ''}</p>
     </section>
+    {flight && (
+      <img
+        className="invitation-card-flight"
+        src={invitationCard}
+        width="1200"
+        height="1800"
+        alt=""
+        aria-hidden="true"
+        style={{
+          width: flight.destination.width,
+          height: flight.destination.height,
+          '--card-start-x': `${flight.source.left}px`,
+          '--card-start-y': `${flight.source.top}px`,
+          '--card-start-scale-x': flight.source.width / flight.destination.width,
+          '--card-start-scale-y': flight.source.height / flight.destination.height,
+          '--card-end-x': `${flight.destination.left}px`,
+          '--card-end-y': `${flight.destination.top}px`,
+          '--card-flight-duration': `${TRANSFER_DURATION}ms`,
+        }}
+      />
+    )}
+    </>
   );
 }

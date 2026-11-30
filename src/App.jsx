@@ -104,6 +104,7 @@ function RsvpForm() {
 export default function App() {
   const [opened, setOpened] = useState(false);
   const titleRef = useRef(null);
+  const invitationCardRef = useRef(null);
   const finishOpening = useCallback(() => setOpened(true), []);
 
   useEffect(() => {
@@ -112,12 +113,14 @@ export default function App() {
 
   return (
     <>
-    {!opened && <EnvelopeIntro onOpen={finishOpening} />}
+    {!opened && <EnvelopeIntro onOpen={finishOpening} targetCardRef={invitationCardRef} />}
     <main className="invitation" inert={!opened} aria-hidden={!opened}>
       <section className="hero" aria-labelledby="invitation-title">
         <h1 className="sr-only" id="invitation-title" ref={titleRef} tabIndex={-1}>Neha &amp; Sabarish — June 5, 2027. Backwater Ripples, Kumarakom, Kerala.</h1>
-        <InvitationArtwork />
-        <a className="rsvp-link" href="#rsvp">RSVP</a>
+        <InvitationArtwork cardRef={invitationCardRef} />
+        <div className="rsvp-button-band">
+          <a className="rsvp-link" href="#rsvp">RSVP</a>
+        </div>
       </section>
       <section className="rsvp-section" id="rsvp" aria-label="Wedding RSVP">
         <p className="sr-only">Please RSVP by December 30th.</p>

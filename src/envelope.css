@@ -62,17 +62,15 @@
 .envelope-letter {
   position: absolute;
   z-index: 3;
-  left: 26%;
+  left: 30%;
   top: 4%;
-  width: 48%;
-  height: 84%;
-  padding: 1%;
-  background: #f5f0e7;
+  width: 40%;
+  aspect-ratio: 2 / 3;
   box-shadow: 0 0 6px #391f2633;
   opacity: 0;
   overflow: hidden;
 }
-.envelope-letter img { width: 100%; height: 100%; object-fit: contain; }
+.envelope-letter img { width: 100%; height: auto; }
 .envelope-seal {
   position: absolute;
   z-index: 7;
@@ -99,15 +97,37 @@
 .envelope-trigger:focus-visible { outline: 3px solid var(--olive); outline-offset: -10px; }
 .envelope-trigger:disabled { cursor: default; }
 
-/* Seal releases, flap opens, card emerges, then the scene dissolves. */
+/* The emerging card is transferred to a separate fixed layer before fading. */
 .is-opening .envelope-seal { animation: seal-release 650ms cubic-bezier(.3, .05, .35, 1) both; }
 .is-opening .envelope-flap { animation: flap-open 1100ms 330ms cubic-bezier(.35, .05, .2, 1) both; }
 .is-opening .envelope-letter { animation: letter-emerge 1450ms 1000ms cubic-bezier(.22, .7, .22, 1) both; }
 .is-opening .envelope-script { animation: lettering-fade 280ms ease both; }
 .is-opening .foliage-upper-right { animation: foliage-right-part 2400ms ease-in-out both; }
 .is-opening .foliage-lower-left { animation: foliage-left-part 2400ms ease-in-out both; }
-.envelope-intro.is-opening { animation: scene-depart 600ms 2200ms ease-in-out both; }
+.envelope-intro.is-transferring { animation: scene-depart 850ms ease-in-out both; }
+.is-transferring .envelope-letter { visibility: hidden; }
 .is-opening .envelope-object { animation: envelope-settle 2300ms ease-in-out both; }
+
+.invitation-card-flight {
+  position: fixed;
+  z-index: 30;
+  top: 0;
+  left: 0;
+  max-width: none;
+  pointer-events: none;
+  transform-origin: 0 0;
+  animation: card-to-invitation var(--card-flight-duration) cubic-bezier(.22, 1, .36, 1) both;
+}
+@keyframes card-to-invitation {
+  from {
+    transform: translate(var(--card-start-x), var(--card-start-y)) scale(var(--card-start-scale-x), var(--card-start-scale-y));
+    box-shadow: 0 5px 18px #3e342526;
+  }
+  to {
+    transform: translate(var(--card-end-x), var(--card-end-y)) scale(1);
+    box-shadow: 0 12px 35px #3e34251a;
+  }
+}
 
 @keyframes seal-release {
   0% { transform: translateY(0) scale(1) rotate(0); opacity: 1; }
@@ -124,7 +144,7 @@
   0% { opacity: 0; transform: translateY(0) scale(.94); }
   12% { opacity: 1; }
   72% { opacity: 1; transform: translateY(-59%) scale(1); }
-  100% { opacity: 1; transform: translateY(-65%) scale(1.06); }
+  100% { opacity: 1; transform: translateY(-65%) scale(1); }
 }
 @keyframes lettering-fade { to { opacity: 0; } }
 @keyframes foliage-right-part { to { transform: translate(4%, -3%) rotate(3deg); } }

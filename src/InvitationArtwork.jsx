@@ -6,7 +6,7 @@ import seal from './assets/envelope/gold-palm-seal.webp';
 import flowersLeft from './assets/invitation/flowers-left-v2.webp';
 import flowersRight from './assets/invitation/flowers-right-v2.webp';
 
-export default function InvitationArtwork() {
+export default function InvitationArtwork({ cardRef }) {
   return (
     <div className="invitation-artwork-shell">
       <div className="invitation-palm-field" aria-hidden="true">
@@ -56,7 +56,7 @@ export default function InvitationArtwork() {
         <image href={seal} x="455" y="590" width="250" height="250" />
       </svg>
       <div className="invitation-card-frame">
-        <img className="invitation-card" src={invitationCard} width="1200" height="1800" alt="Save the date. Neha & Sabarish, June 5, 2027, Backwater Ripples, Kumarakom, Kerala." />
+        <img ref={cardRef} className="invitation-card" src={invitationCard} width="1200" height="1800" alt="Save the date. Neha & Sabarish, June 5, 2027, Backwater Ripples, Kumarakom, Kerala." />
       </div>
       </div>
       <img className="invitation-edge-flowers invitation-edge-flowers-right" src={flowersRight} width="1024" height="1280" alt="" aria-hidden="true" />
