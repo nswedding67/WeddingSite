@@ -128,15 +128,6 @@ export default function App() {
         </div>
  <footer>
   <span>Formal invite and details to follow</span>
-  <span
-    style={{
-      fontSize: '10px',
-      display: 'block',
-      marginTop: '4px'
-    }}
-  >
-    Designed by Nathan and Jacob Anil
-  </span>
 </footer>
       </section>
     </main>
