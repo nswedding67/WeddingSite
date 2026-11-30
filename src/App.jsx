@@ -83,7 +83,6 @@ function RsvpForm() {
                 <div className="field">
                   <label htmlFor="guests">Number of additional guests</label>
                   <input id="guests" name="guests" type="number" inputMode="numeric" min="0" max="10" step="1" value={values.guests} onChange={update} aria-invalid={error?.field === 'guests'} aria-describedby="guest-help" />
-                  <small id="guest-help">Not including yourself. Up to 10 guests.</small>
                 </div>
                 <div className="field">
                   <label htmlFor="guestNames">Names of additional guests</label>
