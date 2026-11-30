@@ -127,6 +127,7 @@ export default function App() {
           <RsvpForm />
         </div>
         <footer>Formal invite and details to follow</footer>
+        <footer>Designed by Nathan & Jacob Anil</footer>
       </section>
     </main>
     </>
