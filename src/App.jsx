@@ -126,11 +126,12 @@ export default function App() {
         <div className="rsvp-layout">
           <RsvpForm />
         </div>
- <footer>
-  <div>Formal invite and details to follow</div>
-  <div style="font-size: 10px; margin-top: 6px;">
+ <footer style="text-align: center;">
+  <span>Formal invite and details to follow</span>
+  <br>
+  <span style="font-size: 10px; display: block; margin-top: 4px;">
     Designed by Nathan and Jacob Anil
-  </div>
+  </span>
 </footer>
       </section>
     </main>
